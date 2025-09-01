@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Retirement Planner</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, #c5cae9 100%);
+            min-height: 100vh;
+            padding: 1rem;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            color: #1f2937;
+            margin-bottom: 0.5rem;
+        }
+        
+        .header p {
+            color: #6b7280;
+            font-size: 1.1rem;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .card h2 {
+            font-size: 1.5rem;
+            color: #1f2937;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 1rem;
+        }
+        
+        .form-row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        
+        @media (max-width: 640px) {
+            .form-row, .form-row-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        label {
+            display: block;
+            font-weight: 500;
+            color: #374151;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+        
+        input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        .input-with-dollar {
+            position: relative;
+        }
+        
+        .input-with-dollar input {
+            padding-left: 2rem;
+        }
+        
+        .dollar-sign {
+            position: absolute;
+            left: 0.75rem;
+            top: 0.75rem;
+            color: #6b7280;
+        }
+        
+        .status-card {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+        }
+        
+        .status-good {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            color: #166534;
+        }
+        
+        .status-bad {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #dc2626;
+        }
+        
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .metric-card {
+            padding: 1rem;
+            border-radius: 8px;
+        }
+        
+        .metric-blue {
+            background: #eff6ff;
+            color: #1e40af;
+        }
+        
+        .metric-purple {
+            background: #faf5ff;
+            color: #7c3aed;
+        }
+        
+        .metric-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-top: 0.25rem;
+        }
+        
+        .results-section {
+            border-bottom: 1px solid #e5e7eb;
+            padding-bottom: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .results-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+        
+        .results-label {
+            color: #6b7280;
+        }
+        
+        .results-value {
+            font-weight: 600;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin: 1rem 0;
+        }
+        
+        .chart-legend {
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-top: 1rem;
+        }
+        
+        .tips-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            font-size: 0.875rem;
+            color: #374151;
+        }
+        
+        @media (max-width: 768px) {
+            .tips-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .tips-section h4 {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .tips-section ul {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .tips-section li {
+            margin-bottom: 0.25rem;
+        }
+        
+        .warning-card {
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            padding: 1rem;
+            border-radius: 8px;
+            color: #92400e;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💰 Retirement Planner</h1>
+            <p>Plan your financial future with confidence</p>
+        </div>
+
+        <div class="grid">
+            <!-- Input Panel -->
+            <div class="card">
+                <h2>📊 Your Information</h2>
+                
+                <div class="form-group">
+                    <div class="form-row">
+                        <div>
+                            <label>Current Age</label>
+                            <input type="number" id="currentAge" value="54">
+                        </div>
+                        <div>
+                            <label>Retirement Age</label>
+                            <input type="number" id="retirementAge" value="65">
+                        </div>
+                        <div>
+                            <label>Life Expectancy</label>
+                            <input type="number" id="lifeExpectancy" value="85">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Current Net Worth</label>
+                    <div class="input-with-dollar">
+                        <span class="dollar-sign">$</span>
+                        <input type="text" id="currentNetWorth" value="1,000,000">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Monthly Expenses in Retirement</label>
+                    <div class="input-with-dollar">
+                        <span class="dollar-sign">$</span>
+                        <input type="text" id="monthlyExpenses" value="5,000">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <div class="form-row-2">
+                        <div>
+                            <label>Annual Social Security Income</label>
+                            <div class="input-with-dollar">
+                                <span class="dollar-sign">$</span>
+                                <input type="text" id="socialSecurity" value="30,000">
+                            </div>
+                        </div>
+                        <div>
+                            <label>Start Social Security at Age</label>
+                            <input type="number" id="socialSecurityStartAge" value="67">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <div class="form-row">
+                        <div>
+                            <label>Expected Return (%)</label>
+                            <input type="number" step="0.1" id="expectedReturn" value="5">
+                        </div>
+                        <div>
+                            <label>Withdrawal Rate (%)</label>
+                            <input type="number" step="0.1" id="withdrawalRate" value="4">
+                        </div>
+                        <div>
+                            <label>Inflation Rate (%)</label>
+                            <input type="number" step="0.1" id="inflationRate" value="3">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Panel -->
+            <div class="card">
+                <h2>📈 Your Retirement Outlook</h2>
+
+                <div id="statusCard" class="status-card">
+                    <div id="statusText"></div>
+                    <div id="statusDetails"></div>
+                </div>
+
+                <div class="metrics-grid">
+                    <div class="metric-card metric-blue">
+                        <div>Years to Retirement</div>
+                        <div class="metric-value" id="yearsToRetirement">11</div>
+                    </div>
+                    <div class="metric-card metric-purple">
+                        <div>Years in Retirement</div>
+                        <div class="metric-value" id="yearsInRetirement">20</div>
+                    </div>
+                </div>
+
+                <div class="results-section">
+                    <h3>At Retirement</h3>
+                    <div class="results-row">
+                        <span class="results-label">Projected Net Worth:</span>
+                        <span class="results-value" id="futureNetWorth">$0</span>
+                    </div>
+                    <div class="results-row">
+                        <span class="results-label">Safe Annual Withdrawal:</span>
+                        <span class="results-value" id="safeAnnualWithdrawal">$0</span>
+                    </div>
+                    <div class="results-row">
+                        <span class="results-label">Safe Monthly Budget:</span>
+                        <span class="results-value" id="safeMonthlyWithdrawal">$0</span>
+                    </div>
+                </div>
+
+                <div class="results-section">
+                    <h3>Income vs Expenses</h3>
+                    <div class="results-row">
+                        <span class="results-label">Total Available Annual Income:</span>
+                        <span class="results-value" id="totalAvailableIncome">$0</span>
+                    </div>
+                    <div class="results-row">
+                        <span class="results-label">Available Monthly Budget:</span>
+                        <span class="results-value" id="availableMonthly">$0</span>
+                    </div>
+                    <div class="results-row">
+                        <span class="results-label">Monthly Expenses (inflated):</span>
+                        <span class="results-value" id="inflatedExpenses">$0</span>
+                    </div>
+                    <div class="results-row">
+                        <span class="results-label">Annual Surplus/Deficit:</span>
+                        <span class="results-value" id="surplus">$0</span>
+                    </div>
+                </div>
+
+                <div id="warningCard" class="warning-card" style="display: none;">
+                    <div>Money Duration</div>
+                    <div id="moneyDuration"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chart Section -->
+        <div class="card">
+            <h2>📊 Net Worth Projection Over Time</h2>
+            <div class="chart-container">
+                <canvas id="netWorthChart"></canvas>
+            </div>
+            <div class="chart-legend">
+                <p>• <span style="color: #3b82f6; font-weight: bold;">Blue line</span>: Your projected net worth over time</p>
+                <p>• <span style="color: #ef4444; font-weight: bold;">Red dashed line</span>: Retirement age</p>
+                <p>• The chart shows growth during your working years, then withdrawal during retirement</p>
+            </div>
+        </div>
+
+        <!-- Tips Section -->
+        <div class="card">
+            <h2>💡 Planning Tips</h2>
+            <div class="tips-grid">
+                <div class="tips-section">
+                    <h4>Investment Strategy</h4>
+                    <ul>
+                        <li>• The 4% rule is a general guideline - adjust based on your risk tolerance</li>
+                        <li>• Consider a mix of stocks and bonds appropriate for your age</li>
+                        <li>• Account for sequence of returns risk in early retirement</li>
+                    </ul>
+                </div>
+                <div class="tips-section">
+                    <h4>Additional Considerations</h4>
+                    <ul>
+                        <li>• Healthcare costs typically increase in retirement</li>
+                        <li>• Consider long-term care insurance</li>
+                        <li>• Social Security benefits may change over time</li>
+                        <li>• Tax implications of different account types (401k, Roth IRA, etc.)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let chart = null;
+
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('en-US', {
+                style: 'currency',
+                currency: 'USD',
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            }).format(amount);
+        }
+
+        function formatInputCurrency(value) {
+            if (!value) return '';
+            return new Intl.NumberFormat('en-US').format(value);
+        }
+
+        function parseInputCurrency(value) {
+            return parseFloat(value.replace(/[,$]/g, '')) || 0;
+        }
+
+        function updateInputFormat(elementId) {
+            const element = document.getElementById(elementId);
+            const value = parseInputCurrency(element.value);
+            element.value = formatInputCurrency(value);
+        }
+
+        function calculateRetirement() {
+            // Get inputs
+            const currentAge = parseInt(document.getElementById('currentAge').value) || 54;
+            const retirementAge = parseInt(document.getElementById('retirementAge').value) || 65;
+            const lifeExpectancy = parseInt(document.getElementById('lifeExpectancy').value) || 85;
+            const currentNetWorth = parseInputCurrency(document.getElementById('currentNetWorth').value) || 1000000;
+            const monthlyExpenses = parseInputCurrency(document.getElementById('monthlyExpenses').value) || 5000;
+            const expectedReturn = parseFloat(document.getElementById('expectedReturn').value) || 5;
+            const withdrawalRate = parseFloat(document.getElementById('withdrawalRate').value) || 4;
+            const socialSecurity = parseInputCurrency(document.getElementById('socialSecurity').value) || 30000;
+            const socialSecurityStartAge = parseInt(document.getElementById('socialSecurityStartAge').value) || 67;
+            const inflationRate = parseFloat(document.getElementById('inflationRate').value) || 3;
+
+            // Calculations
+            const yearsToRetirement = retirementAge - currentAge;
+            const yearsInRetirement = lifeExpectancy - retirementAge;
+            
+            const futureNetWorth = currentNetWorth * Math.pow(1 + expectedReturn / 100, yearsToRetirement);
+            const safeAnnualWithdrawal = futureNetWorth * (withdrawalRate / 100);
+            const safeMonthlyWithdrawal = safeAnnualWithdrawal / 12;
+            
+            const inflationAdjustedExpenses = monthlyExpenses * Math.pow(1 + inflationRate / 100, yearsToRetirement);
+            const annualExpensesNeeded = inflationAdjustedExpenses * 12;
+            
+            // Social Security calculation
+            let socialSecurityIncome = 0;
+            if (retirementAge >= socialSecurityStartAge) {
+                socialSecurityIncome = socialSecurity;
+            } else if (lifeExpectancy > socialSecurityStartAge) {
+                const yearsWithoutSS = socialSecurityStartAge - retirementAge;
+                const yearsWithSS = lifeExpectancy - socialSecurityStartAge;
+                const totalRetirementYears = lifeExpectancy - retirementAge;
+                socialSecurityIncome = (yearsWithSS / totalRetirementYears) * socialSecurity;
+            }
+            
+            const totalAvailableIncome = safeAnnualWithdrawal + socialSecurityIncome;
+            const totalAvailableMonthly = totalAvailableIncome / 12;
+            const surplus = totalAvailableIncome - annualExpensesNeeded;
+            const canRetire = surplus >= 0;
+            
+            const yearsMoneyLasts = canRetire ? yearsInRetirement : (futureNetWorth / annualExpensesNeeded);
+            const requiredNetWorth = (annualExpensesNeeded - socialSecurityIncome) / (withdrawalRate / 100);
+            const shortfall = requiredNetWorth - futureNetWorth;
+
+            // Update display
+            document.getElementById('yearsToRetirement').textContent = yearsToRetirement;
+            document.getElementById('yearsInRetirement').textContent = yearsInRetirement;
+            document.getElementById('futureNetWorth').textContent = formatCurrency(futureNetWorth);
+            document.getElementById('safeAnnualWithdrawal').textContent = formatCurrency(safeAnnualWithdrawal);
+            document.getElementById('safeMonthlyWithdrawal').textContent = formatCurrency(safeMonthlyWithdrawal);
+            document.getElementById('totalAvailableIncome').textContent = formatCurrency(totalAvailableIncome);
+            document.getElementById('availableMonthly').textContent = formatCurrency(totalAvailableMonthly);
+            document.getElementById('inflatedExpenses').textContent = formatCurrency(inflationAdjustedExpenses);
+            
+            // Status card
+            const statusCard = document.getElementById('statusCard');
+            const statusText = document.getElementById('statusText');
+            const statusDetails = document.getElementById('statusDetails');
+            const surplusElement = document.getElementById('surplus');
+            
+            if (canRetire) {
+                statusCard.className = 'status-card status-good';
+                statusText.innerHTML = '✅ <strong>You can retire comfortably!</strong>';
+                statusDetails.textContent = `You'll have an annual surplus of ${formatCurrency(surplus)}`;
+                surplusElement.style.color = '#16a34a';
+            } else {
+                statusCard.className = 'status-card status-bad';
+                statusText.innerHTML = '⚠️ <strong>You need more savings</strong>';
+                statusDetails.textContent = `You'll need an additional ${formatCurrency(shortfall)} by retirement`;
+                surplusElement.style.color = '#dc2626';
+            }
+            
+            surplusElement.textContent = formatCurrency(surplus);
+            
+            // Warning card
+            const warningCard = document.getElementById('warningCard');
+            const moneyDuration = document.getElementById('moneyDuration');
+            if (!canRetire) {
+                warningCard.style.display = 'block';
+                moneyDuration.textContent = `At current spending levels, your money would last approximately ${Math.round(yearsMoneyLasts)} years in retirement.`;
+            } else {
+                warningCard.style.display = 'none';
+            }
+
+            // Generate chart data
+            const chartData = [];
+            const labels = [];
+            let currentWorth = currentNetWorth;
+            
+            // Growth phase
+            for (let year = 0; year <= yearsToRetirement; year++) {
+                const age = currentAge + year;
+                labels.push(age);
+                chartData.push(currentWorth);
+                if (year < yearsToRetirement) {
+                    currentWorth = currentWorth * (1 + expectedReturn / 100);
+                }
+            }
+            
+            // Retirement phase
+            currentWorth = futureNetWorth;
+            const actualAnnualSpending = Math.max(annualExpensesNeeded, safeAnnualWithdrawal);
+            
+            for (let year = 1; year <= yearsInRetirement; year++) {
+                const age = retirementAge + year;
+                if (age <= lifeExpectancy) {
+                    currentWorth = Math.max(0, currentWorth - actualAnnualSpending);
+                    currentWorth = currentWorth * (1 + expectedReturn / 100);
+                    labels.push(age);
+                    chartData.push(currentWorth);
+                }
+            }
+
+            updateChart(labels, chartData, retirementAge);
+        }
+
+        function updateChart(labels, data, retirementAge) {
+            const ctx = document.getElementById('netWorthChart').getContext('2d');
+            
+            if (chart) {
+                chart.destroy();
+            }
+            
+            chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Net Worth',
+                        data: data,
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        borderWidth: 2,
+                        pointRadius: 0,
+                        pointHoverRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Age'
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'Net Worth'
+                            },
+                            ticks: {
+                                callback: function(value) {
+                                    if (value >= 1000000) {
+                                        return '$' + (value / 1000000).toFixed(1) + 'M';
+                                    } else if (value >= 1000) {
+                                        return '$' + (value / 1000).toFixed(0) + 'K';
+                                    } else {
+                                        return '$' + value.toFixed(0);
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return 'Net Worth: ' + formatCurrency(context.parsed.y);
+                                }
+                            }
+                        },
+                        legend: {
+                            display: false
+                        }
+                    },
+                    annotation: {
+                        annotations: {
+                            retirementLine: {
+                                type: 'line',
+                                xMin: retirementAge,
+                                xMax: retirementAge,
+                                borderColor: '#ef4444',
+                                borderWidth: 2,
+                                borderDash: [5, 5],
+                                label: {
+                                    content: 'Retirement',
+                                    enabled: true,
+                                    position: 'start'
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Add event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            const inputs = ['currentAge', 'retirementAge', 'lifeExpectancy', 'expectedReturn', 'withdrawalRate', 'inflationRate', 'socialSecurityStartAge'];
+            const currencyInputs = ['currentNetWorth', 'monthlyExpenses', 'socialSecurity'];
+            
+            inputs.forEach(id => {
+                document.getElementById(id).addEventListener('input', calculateRetirement);
+            });
+            
+            currencyInputs.forEach(id => {
+                const element = document.getElementById(id);
+                element.addEventListener('input', function() {
+                    calculateRetirement();
+                });
+                element.addEventListener('blur', function() {
+                    updateInputFormat(id);
+                });
+            });
+            
+            // Initial calculation
+            calculateRetirement();
+        });
+    </script>
+</body>
+</html>
